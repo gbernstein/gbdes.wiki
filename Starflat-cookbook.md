@@ -1,7 +1,7 @@
 This page summarizes the steps you'll need to take to create your own starflats (i.e. solutions for the multiplicative functions of pixel coordinates that equalize the photometry across your detector array) or astrometric solutions using the `gbdes` codes.  See the [[Glossary]] for definitions of terms.
 
 ## Installing software
-The [README file](https://github.com/gbernstein/gbdes/master/README.md) contains instructions on building this code.
+The [README file](https://github.com/gbernstein/gbdes/blob/master/README.md) contains instructions on building this code.
 
 ## Taking and reducing your data
 The starflat solutions are derived essentially by enforcing internal consistency between different exposures' measurements of the same star, either in magnitude or in position.  This means you are going to need many thousands of "connections" whereby a given star is observed on different parts of the detector array.  These connections should span different length scales, i.e. there should be some exposure pairs that are only slightly shifted but others with larger relative shifts (but still overlapping on the array).  And obviously you'll need to have photometric conditions for exposures being used to derive photometry starflats.  
@@ -16,7 +16,7 @@ You will need to reduce your images into FITS binary tables of object properties
 
 Here is a summary of the steps needed to derive photometric and astrometric solutions for your starflat catalogs.  Follow the links for detailed instructions on each.  We'll assume that you have some base name that you want to apply to the input and output files for your analysis.
 
-1. *Configuration:* [`configure.py`](https://github.com/gbernstein/gbdes/master/src/configure.py) will extract information from the catalogs and create a FITS file `<basename>.config` containing tables describing all of the catalogs, exposures, instruments, and fields that are used in your observations - a poor-man's relational database.  You will need to first write some YAML-format [[Configuration files]] that tell `configure.py` where to find the catalogs, what keywords and columns contain various required information, how you want to divide your data into distinct fields, etc.
+1. *Configuration:* [`configure.py`](https://github.com/gbernstein/gbdes/blob/master/src/configure.py) will extract information from the catalogs and create a FITS file `<basename>.config` containing tables describing all of the catalogs, exposures, instruments, and fields that are used in your observations - a poor-man's relational database.  You will need to first write some YAML-format [[Configuration files]] that tell `configure.py` where to find the catalogs, what keywords and columns contain various required information, how you want to divide your data into distinct fields, etc.
 
 2. *Matching:* [[WCSFoF]] will read `<basename>.config` and all of the catalogs and perform position matching using the friends-of-friends algorithm.  The output file `<basename>.fof` contains the config tables plus an additional table for each field which describes all of the matched sets in that field.
 
@@ -32,7 +32,7 @@ Here is a summary of the steps needed to derive photometric and astrometric solu
 
 The `<basename>.<band>.photo` and `<basename>.astro` files contain the information you want about calibrating your data.  Here are some tools available to [[make use of these solutions:|Using your models]]
 
-* [`Photo2DESDM`](https://github.com/gbernstein/gbdes/master/src/Photo2DESDM.cpp) draws pixelized images for each DECam CCD of a chosen solution in the `<basename>.<band>.photo` file.  These are formatted such that DESDM can use them as part of the flat-fielding processing.
-* [`DrawAstro`](https://github.com/gbernstein/gbdes/master/src/DrawAstro.cpp) will find the FITS-standard TPV-format WCS that is the best least-squares fit to a full astrometric solution in `<basename>.astro`.  These are returned in an ASCII file with FITS header cards, akin to `SCAMP`'s ".head" files.
+* [`Photo2DESDM`](https://github.com/gbernstein/gbdes/blob/master/src/Photo2DESDM.cpp) draws pixelized images for each DECam CCD of a chosen solution in the `<basename>.<band>.photo` file.  These are formatted such that DESDM can use them as part of the flat-fielding processing.
+* [`DrawAstro`](https://github.com/gbernstein/gbdes/blob/master/src/DrawAstro.cpp) will find the FITS-standard TPV-format WCS that is the best least-squares fit to a full astrometric solution in `<basename>.astro`.  These are returned in an ASCII file with FITS header cards, akin to `SCAMP`'s ".head" files.
 Note that `WCSFit` solutions have more flexibility than the FITS WCS standard, so these TPV solutions will just be approximate, but the best approximation one can easily put into a FITS header.  `DrawAstro` will also output FITS images that can be used as _DGEO_ corrections for the new versions of Emmanuel Bertin's _Astromatic_ codes that allow input of pixel-by-pixel astrometric "tweaks."
-* [`ApplyWCS`](https://github.com/gbernstein/gbdes/master/src/ApplyWCS.cpp) and [`ApplyPhoto`](https://github.com/gbernstein/gbdes/master/src/ApplyPhoto.cpp) will apply a specified astro/photometric solutions to the coordinates / magnitudes of objects given as lines of ASCII data at standard input.
+* [`ApplyWCS`](https://github.com/gbernstein/gbdes/blob/master/src/ApplyWCS.cpp) and [`ApplyPhoto`](https://github.com/gbernstein/gbdes/master/src/ApplyPhoto.cpp) will apply a specified astro/photometric solutions to the coordinates / magnitudes of objects given as lines of ASCII data at standard input.
