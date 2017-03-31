@@ -38,7 +38,28 @@ This table lists the quantities that must be given in the bintable for each dete
 * _Description_ tells you more.
 
 
+| Attribute | Required? | Typical | Description |
+| :---: | :--- | :---: | :--- |
+| `XKEY` | AP | `XWIN_IMAGE` | Name of column with X pixel position |
+| `YKEY` | AP | `XWIN_IMAGE` | Name of column with Y pixel position |
+| `ERRKEY` | A | `ERRAWIN_IMAGE` | Name of column with measurement error on x,y pixel positions |
+| `MAGKEY` | P | `MAG_APER[7]` | Name of column with measured magnitude |
+| `MAGERRKEY` | P | `MAGERR_APER[7]` | Name of column with mag measurement error |
+| `IDKEY` | AP | `_ROW` | Name of column with object ID number; `_ROW` means use row number |
 
+The notation `MAG_APER[7]` means that the `MAG_APER` output from SExtractor is an array, and we want to use element 7 of it (which is the 8th since we zero-index).  See [[Configuration files]].
+
+In addition our standard SExtractor outputs include the quantities `SPREAD_MODEL`, `MAGERR_AUTO`, `FLAGS`, and `IMAFLAGS_ISO` because we will use these in `gbdes` in cuts for object quality and star/galaxy separation.  `PhotoFit` uses only stellar images; `WCSFit` could use galaxies if you are desperate.
+
+### Which positions should I use?
+Your object detection software probably has multiple options for object centroid determination.  You want something that is low-noise and robust to the presence of outlying neighbors.  For `SExtractor`, the `[XY]WIN_IMAGE` positions work well.  PSF-fitting positions may have slightly lower noise, but their definition becomes dependent on getting the PSF models correct.  The windowed centroids also remain useful for galaxies while the PSF-fitting ones do not.
+
+### Which magnitudes should I use?
+It is important that the fluxes derived from the image have weak dependence on the seeing, i.e. that any aperture corrections be invariant across the array and, even better, between exposures.  Remember that the software will be attempting to homogenize whatever magnitudes you tell it to use, and your calibrations will be correct only for this type of magnitude.  For `SExtractor` we prefer to use apertures that are generously larger than the seeing FWHM: a 6 arcsecond diameter, by default.  This is not optimal for S/N purposes, but we are limited by aperture correction systematics, not shot noise, if we use bright stars to generate the starflat solutions.  `MAGAUTO` and `MAGPSF` are generally less successful.
+
+### What about reference catalogs?
+
+Astrometric reference catalogs need the same columns present as above.  Since the coordinates are already known in RA/Dec systems, we don't have "pixel" positions: the `XKEY` and `YKEY` columns should give the RA and Dec directly **in degrees.**  The `ERRKEY` column should also be **in degrees** of error on the sky.
 
 
 ## Metadata
