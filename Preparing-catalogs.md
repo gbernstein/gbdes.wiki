@@ -64,4 +64,24 @@ Astrometric reference catalogs need the same columns present as above.  Since th
 
 ## Metadata
 
-This table describes the metadata that must be available for each extension or exposure.
+This table describes the metadata that must be available for each extension or exposure.  In this case the _Typical_ value may either be a value or the name of a header keyword that contains the desired information. The _Expo?_ column is marked if the quantity should be common to all extensions belonging to a given exposure.
+
+| Attribute | Required? | Expo? | Typical | Description |
+| :---: | :--- | :---: | :---: | :--- |
+| exposure | AP | X | `EXPNUM` | String identifying the exposure |
+| `INSTRUMENT` | AP | X | `FILTER` | String identifying the instrument |
+| `BAND` | AP | X | `FILTER` | String defining photometric band |
+| `FIELD` | AP | X | `_NEAREST` | Name of field holding exposure.  `_NEAREST` means pick nearest field center|
+| `DEVICE` | AP | | `DETPOS` | String identification of the device taking data |
+| `RA` | AP | X | `TELRA` | Telescope axis RA, either decimal **degrees** or HH:MM:SS.sss|
+| `DEC` | AP | X | `TELDEC` | Telescope axis Dec, either decimal **degrees** or +-DD:MM:SS.sss|
+| `WCSIN` | AP |  | `_HEADER` | Starting WCS description string.  See below |
+| `WEIGHT` | A |  | 1. | Relative astrometric weight on this catalog's objects |
+| `MAGWEIGHT` | P | | 1. |Relative photometric weight on this catalog's objects |
+| `AIRMASS` | P | X | `AIRMASS` | Airmass on axis of exposure |
+| `APCORR` | P | X | `APCORR09` | (optional) measure of correction from catalog mag to "total" |
+| `EXPTIME` | P | X | `EXPTIME` | Exposure time - magnitude are adjusted by 2.5 log(EXPTIME) |
+
+In addition, the exposure information on `HA` must be in the catalogs if we want to calculate differential chromatic refraction (DCR) corrections to the astrometry or to calculate `AIRMASS` to higher accuracy then is currently provided in the DECam raw images.  We also read some form of `MJD` for each exposure, though it is not currently used.
+
+The `WCSIN` provided for each extension is some kind of serialization of a starting world coordinate system that is used to match objects and to initialize the astrometric solutions.  The special value `_ICRS` means that the coordinates are already in ICRS RA/Dec (degrees).  The special value `_HEADER` means to read the starting WCS from the extension header using the FITS standards (the code only understands the TPV format right now).  The other option is to point to a (long) string that contains a serialized WCS in the YAML format that `WCSFit` produces.
