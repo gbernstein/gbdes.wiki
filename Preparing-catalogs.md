@@ -18,6 +18,7 @@ Thus a FITS file input to `gbdes` will have an extension structure like this:
 ...
 
 `gbdes` codes will check for one alternative, which is the "LDAC" format output by `SExtractor`:
+
 0. Primary extension
 1. bintable extension named "LDAC_IMHEAD" containing header information for device A
 2. bintable extension named "LDAC_OBJECTS" containing data for detections in device A
