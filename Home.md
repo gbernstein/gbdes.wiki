@@ -1,4 +1,5 @@
 
+* [[Glossary of terms|Glossary]]
 * [[Starflat cookbook]]
 * [[Preparing catalogs]]
 * [[Configuration files]]
