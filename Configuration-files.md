@@ -142,3 +142,8 @@ Certain attributes get special treatment by `configure.py` because they're assum
 A few other attributes are generated automatically, you don't specify them in the yaml file.  These are `EXPOSURE` (which comes from the `Files` part of the YAML file), `EXTENSION`, and `FILENAME`.
 
 ### Special Values
+
+This table lists the special `value` fields that are available for certain attribute `keys.`
+
+| Attribute | Value | Meaning |
+|  --- |
