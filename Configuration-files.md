@@ -72,7 +72,7 @@ The `Files` lists from your input YAML files will be concatenated.  If an input 
 
 ## Attribute specifications
 
-The bulk of your configuration inputs will specify **attributes** that are to be associated with each input extension.  Each attribute will end up being a column in the _Extensions_ table of the output config file.
+The bulk of your configuration inputs will specify **attributes** that are to be associated with each input extension.  Each attribute will end up being a column in the _Extensions_ table of the output config file.  Here's a part of our standard list of attributes, which we'll use to illustrate the ways you can specify attributes.
 
 ```yaml
 Attributes:
@@ -110,5 +110,17 @@ Attributes:
   select: gaia.*
   value: DE_ICRS
 ```
+
+As with `Fields` and `Files`, the `Attributes` key at YAML root level has a value that is a list of attributes, and the lists from your multiple input files are concatenated. Each attribute on the list has the following keys:
+
+* **key:** The name of the attribute.
+* **value:** The value to be assigned to the attribute.  You can either
+  * Specify a constant value directly
+  * A value beginning with `<` is followed by the name of a header keyword whose corresponding value will be given to the attribute.  Recall that the extension's header will be searched first, then the primary header.  
+  * Certain attribute keys have special values that begin with `_`.  A table of these is below.
+* **default:** _(optional)_ When the `value` for an attribute refers to a header keyword, and the keyword is not found in either extension header or the primary header, then the value specified as `default` is used.  If no default is given, an error results.
+* **translation:** _(optional)_ The value for the attribute that was given, retrieved from a header, or defaulted can be optionally translated by a regular expression match and replacement.  The format is _<regex>=<replace>_, as above.  Note that all attribute values are treated as strings at this point.
+* **vtype:** _(optional)_ The attribute value is assigned the type given here.  It should be a python builtin type, such as `float` or `int`.  The default is `str`.
+* **select:** _(optional)_ A regular expression which is applied to the `EXPOSURE` value for each extension.  The value specified here is assigned to the key *only* if the expression matches.  This allows you to specify values that will be used only for particular subsets of the input files.  In the example above, the `select: gaia.*` entries for the `XKEY` and `YKEY` values mean that for the Gaia catalogs, we'll be searching for coordinates under the columns `RA_ICRS` and `DE_ICRS` instead of the values used for the other fields.
 
 ### Variable substitution
