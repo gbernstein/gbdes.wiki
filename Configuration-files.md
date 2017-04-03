@@ -93,6 +93,11 @@ Attributes:
 - key:    EPOCH
   value:  < CALEPOCH
   default: '00000000'
+- key:    MJD
+  vtype:  float
+  value:  < MJD-OBS
+- key:    MAGKEY
+  value:  MAG_APER[7]
 # Now overrides that apply to the Gaia reference fields
 - key:  INSTRUMENT
   select: gaia.*
@@ -115,12 +120,25 @@ As with `Fields` and `Files`, the `Attributes` key at YAML root level has a valu
 
 * **key:** The name of the attribute.
 * **value:** The value to be assigned to the attribute.  You can either
-  * Specify a constant value directly
-  * A value beginning with `<` is followed by the name of a header keyword whose corresponding value will be given to the attribute.  Recall that the extension's header will be searched first, then the primary header.  
+  * Specify a constant value directly.  Note that for attributes like `MAGKEY` that are expecting values to be names of columns in the FITS table, the format `MAG_APER[7]` indicates that this column is going to be array-valued, and that we will be extracting element 7 from this array (using zero-indexing)
+  * A value beginning with `<` is followed by the name of a header keyword whose corresponding value will be given to the attribute.  Recall that the extension's header will be searched first, then the primary header.
   * Certain attribute keys have special values that begin with `_`.  A table of these is below.
 * **default:** _(optional)_ When the `value` for an attribute refers to a header keyword, and the keyword is not found in either extension header or the primary header, then the value specified as `default` is used.  If no default is given, an error results.
 * **translation:** _(optional)_ The value for the attribute that was given, retrieved from a header, or defaulted can be optionally translated by a regular expression match and replacement.  The format is _<regex>=<replace>_, as above.  Note that all attribute values are treated as strings at this point.
 * **vtype:** _(optional)_ The attribute value is assigned the type given here.  It should be a python builtin type, such as `float` or `int`.  The default is `str`.
 * **select:** _(optional)_ A regular expression which is applied to the `EXPOSURE` value for each extension.  The value specified here is assigned to the key *only* if the expression matches.  This allows you to specify values that will be used only for particular subsets of the input files.  In the example above, the `select: gaia.*` entries for the `XKEY` and `YKEY` values mean that for the Gaia catalogs, we'll be searching for coordinates under the columns `RA_ICRS` and `DE_ICRS` instead of the values used for the other fields.
 
+The `select` property for an attribute allows you to have multiple attribute entries for a given key and get a value that depends on the `EXPOSURE` value.  `configure.py` expects that you have entered the possible values in **increasing order of priority:** the list of attributes that you give is searched from back to front, and the first entry whose `select` value matches the `EXPOSURE` value is the one assigned to that extension.  So you should _put your more specialized attribute entries at the back of your list,_ as the example above has done for the Gaia catalogs.
+
 ### Variable substitution
+
+The value strings for attributes can have **variables** with the format ``${<varname>}``.  In the example above, look at the `INSTRUMENT` attribute.  The `value` is `< BAND`, meaning that the header entry with keyword `BAND` will have the value given to `BAND`.  Let's say this is the string _r_.  Then the `translation` regular expressions will convert this to _g${EPOCH}_.  The variable translation mechanism will be called (after all other attributes, including `EPOCH`, have been assigned values, and the value of attribute `EPOCH` will be substituted into the expression.  The default value for `EPOCH` is the string _00000000_, so we'll end up with `INSTRUMENT`=_g00000000_.  If we had an `CALEPOCH` key somewhere in the header with value _20140809_, we will end up with `INSTRUMENT`=_g20140809_.
+
+The name of any string-valued attribute can be used as a variable, and variables can be used in the values of any string-valued attribute (except `EXPOSURE`).  It is up to you to make sure that there are no circular dependencies in the use of variable names in attributes - the substitution algorithm is not sophisticated about dependencies.
+
+### Special Attributes
+Certain attributes get special treatment by `configure.py` because they're assumed to be characteristics of an exposure, and there is therefore some checking that there is agreement between the values assigned to all the different devices' catalogs from the same exposure.  These are `INSTRUMENT, FIELD, RA, DEC, AIRMASS, EXPTIME, MJD, BAND, EPOCH,` and `APCORR`.
+
+A few other attributes are generated automatically, you don't specify them in the yaml file.  These are `EXPOSURE` (which comes from the `Files` part of the YAML file), `EXTENSION`, and `FILENAME`.
+
+### Special Values
