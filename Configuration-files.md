@@ -6,6 +6,7 @@ You will need to tell `configure.py` where all of your catalogs are, what fields
 % configure.py input1.yaml [input2.yaml ...] <basename>.config
 ```
 
+Each argument except the last is the name of an input file in YAML format. The last argument is the output FITS filename.
 The formats of these input files are described below.  One important thing to remember is that the information in these files is given **increasing priority** as we go through the list - anything defined in input2.yaml will override a definition in input1.yaml, etc.
 
 This program will run straightforwardly but can take a long time because it needs to access the headers of all the extensions of all the FITS files that you are using as input.
@@ -19,9 +20,56 @@ The YAML input files each are in the form of maps.  You must supply three kinds 
 
 ## Field specifications
 
+Each exposure must be assigned to a field.  Here is where you say what the fields are.  Here's an example:
+```yaml
+Fields:
+- name:  0640-34
+  coords:    06:40:00  -34:00:00
+  radius: 2.
+- name:  0730-50
+  coords:    07:30:00 -50:00:00
+  radius: 2.
+- name:  1327-48
+  # Outskirts of Omega Cen:
+  coords:    13:27:00 -48:45:00
+  radius: 2.
+```
+As you can see, `Fields` is a key in the root-level YAML map node.  The value associated with this key is a list. Each entry of the list describes one field.  The field description is a map, which must contain these keys:
+
+* **name:** A string name for this field.
+* **coords:** ICRS coordinates of the center of the field, in **hours, degrees** for RA, Dec respectively.  Any format that `astropy.coordinates.Coords` can read is good here.  
+* **radius:** The half-width of a box that contains all the objects you want to match in this field, in **degrees.**  The matching code in `WCSFoF` needs to know this and will fail if anything falls outside the box, so be generous.
+
+You can have as many fields as you want in the list, and each input YAML file can have its own distinct `Fields` key - they'll be merged. [Note the use of `#` to denote a comment line in YAML.]
+
 ## File specifications
+Next you need to say where all the input FITS catalogs can be found.  Here is an example:
+
+```yaml
+Files:
+- glob: CATS/D00*.cat
+  expkey: < EXPNUM
+  translation: '(.*)=D\1'
+# The Gaia catalog extracted for this zone
+- glob:  CATS/*.gaia.cat
+  expkey: gaia
+```
+Under the `Files` key of the root node is a list of entries.  Each is a YAML map node, with these keys:
+
+* **glob:** A UNIX-style filename glob (or a single filename) - everything that matches it will be assumed to be a FITS file with valid object catalogs as described in [[Preparing catalogs.]]  As a special bonus, you specify numerical ranges in parentheses such as 
+```yaml
+- glob: D00453(255-272).*.cat
+```
+which will be expanded by matching all globs D00453255.*.cat, D00453256.*.cat, ... D00453272.*.cat.  It's ok to have zero matches for a glob.
+* **expkey:** Tells how to assign the attribute `EXPOSURE` to the catalogs found in the matching files.  There are multiple ways to specify this:
+  * Just give a string-valued name, such as `gaia` that is assigned to the second glob above.
+  * If the string begins with `>`, such as in the first example, it means that the value will be read from the specified FITS header keyword.  Recall that the catalog's extension header is searched first, and then the primary header is searched for the keyword.  In the example above, the value under header keyword `EXPNUM` is taken as the value of the `EXPOSURE` attribute.
+  * The special value `_FILENAME` means that the name of the FITS file will be taken as the value of `EXPOSURE`
+  * Enter nothing: the default value is `expkey: > EXPNUM` since DECam exposures all record a unique serial exposure number in the header (which is treated as a string here).
+* **translation:** _(optional)_ specifies a regular expression operation that can be performed on the value retrieved from the specified `expkey.`  The format is _<regex>=<replace>_, where _<regex>_ and _<replace>_ follow the syntax for Python's regular expression module.  In the example above, the `EXPNUM` string will be prefixed by `D` so that we end up with something like `EXPOSURE="D453255"`. [Obviously your regular expression cannot include the `=` character.]
+
+The `Files` lists from your input YAML files will be concatenated.  If an input file matches more than one glob, it will be used multiple times in the subsequent fitting processes, which is probably not what you want.  
 
 ## Attribute specifications
 
 ### Variable substitution
-
