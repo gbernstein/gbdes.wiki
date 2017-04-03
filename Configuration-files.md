@@ -72,4 +72,43 @@ The `Files` lists from your input YAML files will be concatenated.  If an input 
 
 ## Attribute specifications
 
+The bulk of your configuration inputs will specify **attributes** that are to be associated with each input extension.  Each attribute will end up being a column in the _Extensions_ table of the output config file.
+
+```yaml
+Attributes:
+- key:    INSTRUMENT
+  value:  < BAND
+  translation: '^\s*(.).*$=\g<1>${EPOCH}'
+- key:    BAND
+  value:  < BAND
+  translation: '^\s*(.).*$=\1'
+- key:    FIELD
+  value:  _NEAREST
+- key:    DEVICE
+  value:  < DETPOS
+- key:    RA
+  value:  < RA
+- key:    DEC
+  value:  < DEC
+- key:    EPOCH
+  value:  < CALEPOCH
+  default: '00000000'
+# Now overrides that apply to the Gaia reference fields
+- key:  INSTRUMENT
+  select: gaia.*
+  value: REFERENCE
+- key:  BAND
+  select: gaia.*
+  value: REFERENCE
+- key:  WCSIN
+  select: gaia.*
+  value: _ICRS
+- key:  XKEY
+  select: gaia.*
+  value: RA_ICRS
+- key:  YKEY
+  select: gaia.*
+  value: DE_ICRS
+```
+
 ### Variable substitution
