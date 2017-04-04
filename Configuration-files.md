@@ -146,4 +146,10 @@ A few other attributes are generated automatically, you don't specify them in th
 This table lists the special `value` fields that are available for certain attribute `keys.`
 
 | Attribute | Value | Meaning |
-|  --- |
+|  :---: | :---: | :---- |
+| `expkey` | `_FILENAME` | Use the catalog filename as starting value for EXPOSURE (in `Files`) |
+| `FIELD` | `_NEAREST` | Assign field whose center coordinates are closest to exposure's (RA,DEC) |
+| `INSTRUMENT` | `_REFERENCE` | This catalog has no free parameters in its maps |
+| `INSTRUMENT` | `_TAG` | Do not use this catalog in solutions, just match it to others |
+| `WCSIN` | `_ICRS` | The input (x,y) coordinates are already ICRS (RA, Dec) in degrees, so WCS is Identity map|
+| `WCSIN` | `_HEADER` | Read the starting WCS from FITS the extension's FITS header |
