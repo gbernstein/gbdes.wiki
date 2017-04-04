@@ -157,4 +157,4 @@ This table lists the special `value` fields that are available for certain attri
 
 ### Required for processing
 
-The [config/sample.yaml](https://github.com/gbernstein/gbdes/glob/master/config/sample.yaml) is an annotated example of all the entries that are required or often useful for running the `PhotoFit` and/or `WCSFit` processes.
+The [config/sample.yaml](https://github.com/gbernstein/gbdes/blob/master/config/sample.yaml) is an annotated example of all the entries that are required or often useful for running the `PhotoFit` and/or `WCSFit` processes.
