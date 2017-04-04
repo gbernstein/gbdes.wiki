@@ -153,3 +153,8 @@ This table lists the special `value` fields that are available for certain attri
 | `INSTRUMENT` | `_TAG` | Do not use this catalog in solutions, just match it to others |
 | `WCSIN` | `_ICRS` | The input (x,y) coordinates are already ICRS (RA, Dec) in degrees, so WCS is Identity map|
 | `WCSIN` | `_HEADER` | Read the starting WCS from FITS the extension's FITS header |
+| `IDKEY` | `_ROW` | Detections' ids will simply be the number of the table row in which they appear. |
+
+### Required for processing
+
+The [config/sample.yaml](https://github.com/gbernstein/gbdes/glob/master/config/sample.yaml) is an annotated example of all the entries that are required or often useful for running the `PhotoFit` and/or `WCSFit` processes.
