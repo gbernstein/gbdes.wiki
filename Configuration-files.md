@@ -56,7 +56,7 @@ Files:
 ```
 Under the `Files` key of the root node is a list of entries.  Each is a YAML map node, with these keys:
 
-* **glob:** A UNIX-style filename glob (or a single filename) - everything that matches it will be assumed to be a FITS file with valid object catalogs as described in [[Preparing catalogs.]]  As a special bonus, you specify numerical ranges in parentheses such as 
+* **glob:** A UNIX-style filename glob (or a single filename) - everything that matches it will be assumed to be a FITS file with valid object catalogs as described in [[Preparing catalogs]].  As a special bonus, you specify numerical ranges in parentheses such as 
 ```yaml
 - glob: D00453(255-272).*.cat
 ```
