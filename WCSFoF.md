@@ -10,7 +10,7 @@ The command line for `WCSFoF` is simple:
 ```csh
 % WCSFoF <configfile> [parameter file] [parameter file...] [-parameter[=]value...]
 ```
-The required argument is the name of the configuration file produced by `configure.py`, i.e. _<basename>.config_.
+The required argument is the name of the configuration file produced by `configure.py`, i.e. _basename.db_.
 Then come the names of any number of files containing parameters for the program.  Finally one can specify the value of any parameter on the command line, by preceding the parameter name by a dash.
 
 All of the `gbdes` C++ programs use a common parameter-parsing routine.  The format for parameter files is simple: one parameter per line; the format is <parameter name> [=] <value> with the equals sign being optional.  Anything after a `#` character, and blank lines, are ignored.
