@@ -36,8 +36,54 @@ Every `PhotoMap`, `PixelMap`, and `WCS` can be (de)serialized to (from) YAML for
 
 The root node of an `.astro` YAML file is a dictionary (map, in YAML parlance, but I will use "dict" instead to avoid confusion with our pixel maps).  Each key in the dict is the name of one atomic or composite `PixelMap`.  The value associated with the key is another dict.  The value at the **type** key says which kind of `PixelMap` this is, and further key/value pairs give the specifications and parameters of this transformation.  Here is an example of part of an astrometric model file:
 
+```yaml
+Y/N10:
+  Type: Composite
+  Elements:
+    - Y/N10/rings
+    - Y/N10/lowedge
+    - Y/N10/highedge
+    - Y/N10/poly
+    - Y/N10/color
+Y/N10/color:
+  Type: Color
+  Reference: 0.61
+  Function:
+    Type: Linear
+    Coefficients: [-2.008252062591854e-05, 0.9999740470268519, 1.701381720487465e-06, -2.694100229930706e-06, -3.356349311374476e-06, 0.9999901630314523]
+Y/N10/highedge:
+  Type: Template
+  HasSplit: false
+  Filename: astroedges1.yaml
+  LowTable: N10/high
+  Parameter: 0.5633780401990416
+Y/N10/lowedge:
+  Type: Template
+  HasSplit: false
+  Filename: astroedges1.yaml
+  LowTable: N10/low
+  Parameter: 0.6481938934129615
+Y/N10/poly:
+  Type: Poly
+  XMin: 0
+  XMax: 2048
+  YMin: 0
+  YMax: 4096
+  XPoly:
+    SumOrder: true
+    OrderX: 4
+    Coefficients: [-0.1558206509818649, 4.168502331327966e-05, 0.1499827617412307, 3.638945627239186e-06, -2.272610751735557e-05, 4.516582229678883e-05, 3.22288388233415e-07, -3.107921789445971e-06, -2.928767631434694e-07, -1.224585288812819e-05, 5.552970056629137e-08, 3.586154123589477e-07, -1.231460667404401e-06, 3.348128795994819e-07, -2.221665894590155e-06]
+  YPoly:
+    SumOrder: true
+    OrderX: 4
+    Coefficients: [-0.2470774629040613, -0.07496679592088366, -1.145523849385519e-05, 1.649850381987998e-05, -1.513763009659413e-05, 2.305987859413278e-05, 8.673768555875327e-07, 6.095134121341583e-07, 5.046683868891156e-06, 5.890847923904075e-08, 3.29613841691984e-07, 1.249286266200388e-06, -7.765236502772289e-07, 7.381100665336743e-07, -8.099278208994903e-08]
+```
+We see that this snippet defines a composite map named _Y/N10_ (for the N10 device in the Y filter) which contains a color term (linear in coordinates) and then templated functional forms for tree rings and edge distortions, and finally a 4th-order polynomial map from the pixel coordinates (which will leave us in an array-wide coordinate system).
+
+The output of a typical `WCSFit` or `PhotoFit` run will be a file containing hundreds or thousands of such specifications.
 
 ### Default values
+
 
 ## Variable substitution
 
