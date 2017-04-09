@@ -1,13 +1,13 @@
-The first step of using `gbdes` codes is to create **configuration tables** that constitute a little relational database about all of the extensions, exposures, instruments, devices, and fields that you are matching together.  The program [configure.py](https://github.com/gbernstein/gbdes/glob/master/src/configure.py) is run first to create this file, which we'll usually give the suffix `<basename>.config`.
+The first step of using `gbdes` codes is to create **configuration tables** that constitute a little relational database about all of the extensions, exposures, instruments, devices, and fields that you are matching together.  The program [configure.py](https://github.com/gbernstein/gbdes/glob/master/src/configure.py) is run first to create this file, which we'll usually give the suffix `<basename>.db`.
 
 You will need to tell `configure.py` where all of your catalogs are, what fields you have defined, and where it should look for all the information that will be needed by the code later.  You do this by giving `configure.py` one or more YAML-format configuration files of your own.  The command line for this step is
 
 ```csh
-% configure.py input1.yaml [input2.yaml ...] <basename>.config
+% configure.py input1.config [input2.config ...] <basename>.db
 ```
 
 Each argument except the last is the name of an input file in YAML format. The last argument is the output FITS filename.
-The formats of these input files are described below.  One important thing to remember is that the information in these files is given **increasing priority** as we go through the list - anything defined in input2.yaml will override a definition in input1.yaml, etc.
+The formats of these input files are described below.  One important thing to remember is that the information in these files is given **increasing priority** as we go through the list - anything defined in input2.config will override a definition in input1.config, etc., and the same thing holds for order within a file.
 
 This program will run straightforwardly but can take a long time because it needs to access the headers of all the extensions of all the FITS files that you are using as input.
 
