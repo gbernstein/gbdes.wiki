@@ -60,7 +60,7 @@ Under the `Files` key of the root node is a list of entries.  Each is a YAML map
 ```yaml
 - glob: D00453(255-272).*.cat
 ```
-which will be expanded by matching all globs D00453255.*.cat, D00453256.*.cat, ... D00453272.*.cat.  It's ok to have zero matches for a glob.
+which will be expanded by matching all globs D00453255.\*.cat, D00453256.\*.cat, ... D00453272.*.cat.  It's ok to have zero matches for a glob.
 * **expkey:** Tells how to assign the attribute `EXPOSURE` to the catalogs found in the matching files.  There are multiple ways to specify this:
   * Just give a string-valued name, such as `gaia` that is assigned to the second glob above.
   * If the string begins with `>`, such as in the first example, it means that the value will be read from the specified FITS header keyword.  Recall that the catalog's extension header is searched first, and then the primary header is searched for the keyword.  In the example above, the value under header keyword `EXPNUM` is taken as the value of the `EXPOSURE` attribute.
@@ -93,6 +93,9 @@ Attributes:
 - key:    EPOCH
   value:  < CALEPOCH
   default: '00000000'
+- key:    AFFINITY
+  value:  < BAND
+  default: STELLAR
 - key:    MJD
   vtype:  float
   value:  < MJD-OBS
