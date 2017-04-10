@@ -120,6 +120,68 @@ To make this more concrete, here are the input map specifications that fully des
 ### Standard DECam photometric functions
 
 ```yaml
+# YAML input file for photometric solution for
+# a single epoch of star flats
+EXPOSURE/DEVICE:
+  Type: Composite
+  Elements: [BAND/DEVICE, EXPOSURE]
+# The instrumental solution has several parts
+BAND/DEVICE:
+  Type: Composite
+  Elements:
+    - BAND/DEVICE/rings
+    - BAND/DEVICE/lowedge
+    - BAND/DEVICE/highedge
+    - BAND/DEVICE/poly
+    - BAND/DEVICE/color
+# Fit edges and rings using templates
+BAND/DEVICE/lowedge:
+  Type: Template
+  HasSplit: false
+  Filename: photoedges1.yaml
+  LowTable: BAND/DEVICE_left
+  Parameter: 1.
+BAND/DEVICE/highedge:
+  Type: Template
+  HasSplit: false
+  Filename: photoedges1.yaml
+  LowTable: BAND/DEVICE_right
+  Parameter: 1.
+BAND/DEVICE/rings:
+  Type: Template
+  HasSplit: false
+  Filename: photorings4.yaml
+  LowTable: DEVICE
+  Parameter: 1.
+# Cubic polynomial per CCD
+BAND/DEVICE/poly:
+  Type: Poly
+  UsePixelCoords: True
+  XMin: 0.
+  XMax: 2048.
+  YMin: 0.
+  YMax: 4096.
+  Poly:
+    SumOrder: true
+    OrderX: 3
+# And color term that is linear per CCD
+BAND/DEVICE/color:
+  Type: Color
+  Reference: 0.61
+  Function: 
+    Type: Poly
+    UsePixelCoords: True
+    XMin: 0.
+    XMax: 2048.
+    YMin: 0.
+    YMax: 4096.
+    Poly:
+      SumOrder: true
+      OrderX: 1
+# The exposure solution is just a constant zeropoint
+# shift for each exposure
+EXPOSURE:
+  Type: Constant
 ```
 
 ### Standard DECam astrometric functions
@@ -142,6 +204,7 @@ EXPOSURE/dcr:
   Function:
     Type: Constant
   Reference: 0.61
+# Now specify the chain of transformations for the instrument
 INSTRUMENT/DEVICE:
   Type: Composite
   Elements:
@@ -150,7 +213,6 @@ INSTRUMENT/DEVICE:
     - BAND/DEVICE/highedge
     - BAND/DEVICE/poly
     - BAND/color
-#
 # Fit edges and rings using templates;
 BAND/DEVICE/lowedge:
   Type: Template
@@ -198,7 +260,23 @@ g/color:
     YCenter: 0
     ArgStart: 0.2
     ArgStep: 0.02
-    Parameters: [0,...]  # Skipping the coefficient list for brevity
+    Parameters: [0,...]  # Skipping the coefficient list here for brevity
 ```
 
 ## Reuse and recycle
+
+Even the above examples are more than you will usually need to specify for your model-fitting.  Both `WCSFit` and `PhotoFit` have parameters `inputMaps` which allow you to specify _multiple_ input YAML files specifying your models.  This means that you can include in your input specifications some **old solution** to your model (or parts of it) and these will be read and used if they have names that match those your model needs.  So for example if I wanted the starting CCD polynomial solutions to my `PhotoFit` to be those derived in a previous season, I would just append my previous season's `.astro` file to the `inputMaps` parameter after the file given above.  I could omit the `BAND/DEVICE/poly` entry above, but I don't have to because the old solutions will be more specific (no variables in the names) and will take precedence.
+
+In fact you need to delete from the old solution's file any maps specifications that you do **not** want to take precedence over the templated forms in the input file above.  
+
+In the case of `PhotoFit`, for example, if I am producing updated solutions of the same form as an old one, my input `.astro` file can be as brief as
+```yamml
+EXPOSURE/DEVICE:
+  Type: Composite
+  Elements: [BAND/DEVICE, EXPOSURE]
+EXPOSURE:
+  Type: Constant
+```
+since the entire format of the instrument solutions (and a good starting value) are already in the old `.astro` file that we can add to the `inputMaps` list.
+
+As the [[WCSFit]] and [[PhotoFit]] pages document, there is also a `fixMaps` parameter, which allows you to freeze the parameter values for any set of named input maps.  We might for instance want to keep the color terms from a previous season, or hold the parameters of the dcr models fixed because they are fully determined by geometry.
