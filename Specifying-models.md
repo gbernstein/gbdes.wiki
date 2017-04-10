@@ -81,16 +81,124 @@ Y/N10/poly:
 We see that this snippet defines a composite map named _Y/N10_ (for the N10 device in the Y filter) which contains a color term (linear in coordinates) and then templated functional forms for tree rings and edge distortions, and finally a 4th-order polynomial map from the pixel coordinates (which will leave us in an array-wide coordinate system).
 
 The output of a typical `WCSFit` or `PhotoFit` run will be a file containing hundreds or thousands of such specifications.
+But we can also use a much more compact version of the same format to specify, on input, the structure of the model that we want to fit. 
 
 ### Default values
 
+All of the atomic pixel/photo maps have a `Parameters` or `Coefficients` key that holds the values of the fitted parameters for the map. But when specifying the model structure we don't know these value and may not even have a good guess.  Each of the types of atomic maps have default values for their parameters, which will be adopted if the relevant key/value pair is absent.  Furthermore, the `WCSFit` code knows which parameters have been defaulted.  The codes will initialize the defaulted values by setting them to best match the input WCS (i.e. the one from SCAMP).
 
 ## Variable substitution
 
+A `WCSFit` or `PhotoFit` may involve hundreds or thousands of exposures and thousands of extensions.  If we had to specify each one's model structure we'd go crazy.  Thus we have a templating mechanism for the input model specifications. When it comes time to define the map for a given extension, the YAML serialization will be scanned for the appearance of any of the following strings:
+
+* _EXPOSURE_
+* _DEVICE_
+* _INSTRUMENT_
+* _BAND_
+* _EPOCH_
+
+Any occurrence of these strings will be replaced by the (string-valued) name of the relevant quantity for that extension.  Furthermore, for an extension that records detections in exposure `D256882` and device `N10`, the codes will look in your input map specifications for a map that has the name
+
+* `D256882/N10` for `PhotoFit`
+* `D256882/N10/base`  for `WCSFit` (for the `PixelMap`; the `WCS` gets named `D256882/N10`).
+
+The codes will look through the list of input maps you provide for any names that match this one.  You may have given a map with exactly this name.  But you also might have given `WCSFit` a YAML file including this:
+
+```yaml
+EXPOSURE/DEVICE/base:
+  Type: Composite
+  Elements: [INSTRUMENT/DEVICE, EXPOSURE/dcr, EXPOSURE]
+```    
+After variable substitution, this is also a match to the desired map!  So this will be used.  **When there are multiple input maps that match a desired name, the one with the fewest variable substitutions is chosen.  If the lowest number of variable substitutions is accomplished with multiple input maps, the results are unpredictable.** You can therefore have generic rules, but create specialized exceptions to them.
+
+If we use the above serialization for our extension's map, we can see that it will then need to compose three other maps with names `z/N10`, `D256882/dcr`, and `D256882` (if this data is from _z_ band).  Once again it will search your input map specifications for maps with these names, or names that match after variable substitution.  This will occur recursively for each compound map.
+
 ## Examples
+
+To make this more concrete, here are the input map specifications that fully describe the astrometric and photometric models we apply to single epochs of DECam starflat sequences.  Note that in both cases, the model for a given extension is divided into two parts, one that is characteristic of the instrument and device but independent of exposure, followed by another that is specific to the exposure and independent of the device, usually a focal-plane-wide polynomial of some kind.
 
 ### Standard DECam photometric functions
 
+```yaml
+```
+
 ### Standard DECam astrometric functions
+
+```yaml
+# Startup YAML file specifying the final chromatic model
+# for star flat astrometry
+EXPOSURE/DEVICE/base:
+  Type: Composite
+  Elements: [INSTRUMENT/DEVICE, EXPOSURE/dcr, EXPOSURE]
+# Exposure has a free overall linear distortion
+EXPOSURE:
+  Type: Linear
+# Plus a color term for differential
+# chromatic refraction, that will look like this with
+# except we'd fill in the coefficient in advance from
+# knowledge of the conditions of the exposure
+EXPOSURE/dcr:
+  Type: Color
+  Function:
+    Type: Constant
+  Reference: 0.61
+INSTRUMENT/DEVICE:
+  Type: Composite
+  Elements:
+    - BAND/DEVICE/rings
+    - BAND/DEVICE/lowedge
+    - BAND/DEVICE/highedge
+    - BAND/DEVICE/poly
+    - BAND/color
+#
+# Fit edges and rings using templates;
+BAND/DEVICE/lowedge:
+  Type: Template
+  HasSplit: false
+  Filename: astroedges1.yaml
+  LowTable: DEVICE/low
+  Parameter: 1.
+BAND/DEVICE/highedge:
+  Type: Template
+  HasSplit: false
+  Filename: astroedges1.yaml
+  LowTable: DEVICE/high
+  Parameter: 1.
+BAND/DEVICE/rings:
+  Type: Template
+  HasSplit: false
+  Filename: astrorings4.yaml
+  LowTable: DEVICE
+  Parameter: 1.
+# Quartic polynomial distortion per CCD
+BAND/DEVICE/poly:
+  Type: Poly
+  XMin: 0
+  XMax: 2048
+  YMin: 0
+  YMax: 4096
+  XPoly:
+    SumOrder: true
+    OrderX: 4
+  YPoly:
+    SumOrder: true
+    OrderX: 4
+# And a predetermined lateral color function
+# that we might generically ignore
+BAND/color:
+  Type: Identity
+# But specify in g band (we do for r band too)
+g/color:
+  Type: Color
+  Reference: 0.61
+  Function:
+    Type: Piecewise
+    Axis: R
+    XCenter: 0
+    YCenter: 0
+    ArgStart: 0.2
+    ArgStep: 0.02
+    Parameters: [0,...]  # Skipping the coefficient list for brevity
+```
 
 ## Reuse and recycle
