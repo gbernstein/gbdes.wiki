@@ -82,6 +82,23 @@ outCatalog  = photo.fits          ;Output FITS binary catalog
 outPhotFile = photfit.phot        ;Output serialized photometric solutions
 outPriorFile=                     ;Output listing of zeropoints etc of exposures tied by priors
 ```
+Here are more details on the program parameters:
+
+* `maxMagError`: Will not use detections with magnitude error above this value.  The error is taken from the column specified by `MAGERR_KEY`.  Note that S/N~1/magerr.
+* `sysError, sysErrorColumn`: The specified `sysError` will be added in quadrature to the `MAGERR` listed in the catalogs for each object.  If a `sysErrorColumn` is given, the systematic error for each exposure will instead be taken from the database attribute with the prescribed name.
+* `minMatch`: Will not uses matches with less than this many detections in the instruments being used for this fit.
+* `minFitExposures`: Do not attempt to fit any exposure that contains fewer than this many usefully matched detections.
+* `skipExposures`: A comma-separated list of regular expressions.  Any exposure whose name matches one of these will be ignored.
+* `useInstruments`: A comma-separated list of regular expressions.  Instruments matching one or more of these will be used in the fits.  Note that it is still true that only magnitudes in a common BAND are being forced to agreement by the fit.  **Important.**
+* `colorExposures`: names(s) (or matching regexes) of catalog files that are considered to hold valid colors for the matches  in their `COLOR` column. **Important** to set when doing any color-dependent solution.
+* `colorMin, colorMax`: the range of object colors to use in the fit, discard matches with colors outside this range.
+* `clipThresh, clipEntireMatch`: what multiple of the measured RMS will be used as threshold for sigma-clipping of detections?  If `clipEntireMatch` is set to true, then in the final rounds of sigma-clipping, we will discard an entire match whenever one of its detections is an outlier.  Sometimes this is useful if the catalog contains some horrible matches that are forcing many rounds of sigma-clipping that are discarding 1 detection per round.  But if you are matching many exposures, you may find that `clipEntireMatch=True` leads to a large fraction of the data being discarded.  Usually best to leave this off.
+* `priorClipThresh, clipEntirePrior`: analagous parameters used when deciding when to remove individual exposures from the chi-squared being calculated for agreement of zeropoints within a night.  One can opt to have late clipping rounds throw away entire nights instead of just single exposures.  Note that when an exposure is "clipped," its detections are still used to calculate chi-squared, we just remove it from the chi-squared terms arising from exposure zeropoints (the "prior").
+* `chisqTolerance`: Sigma-clipping rounds halt when they no longer reduce the chisq per DOF by more than this fractional amount.  This is the program's stopping condition.
+* `reserveFraction, seed`: Specify the fraction of matches that are _not_ used in the optimization process.  After parameters are derived, the program applies the solution to the reserved matches, clips outliers, and reports their statistics alongside those of the matches used in fitting.  A substantial difference between these two statistics indicates overfitting of the data.
+* `inputMaps`: Comma-separated list of `.astro`- or `.photo`-format files specifying the `Photo/PixelMaps` that are applied to the data, and giving any desired starting values to their parameters.  **Important!**
+* `fixMaps`: Comma-separated list of regular expressions.  Any map whose name matches one of these expressions is *frozen* during the fit, meaning that its parameters are held fixed at the input values.  **Important**
+* `outCatalog, outPhotFile, outPriorFile`: the names of the output files containing the fit residuals, the model with best-fit parameters, and a listing of each exposure's adherence to the photometric priors, respectively.  **Important**
 
 ## Potential pitfalls, subtle and otherwise
 
