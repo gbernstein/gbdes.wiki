@@ -92,7 +92,7 @@ The root node of the YAML file is a dictionary.  Each key is the name of the pri
 
 Here is an example of a very simple prior file, which puts all of the exposures into a single "night," applies a fixed airmass correction typical for _g_ band, and lets the code derive an overall zeropoint shift and aperture correction factor to best homogenize the catalogs.  The reference array position is the center of chip S5.  Note that airmass coefficients are negative according to the formulae given above.
 
-```
+```yaml
 Absolute:
   Exposures: D223447
 RelativeAll:
