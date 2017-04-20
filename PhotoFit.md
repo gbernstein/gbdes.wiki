@@ -2,7 +2,7 @@
 
 ## Preparation
 
-The primary input to `PhotoFit` is a matched catalog, as prepared by `configure.py` operating on your [[Configuration files]] and then [[WCSFoF]] finding all spatially coincident detections.  This `<basename>.fof` file only indexes the detections; `PhotoFit` will still access the [[catalog files|Catalog preparation]] to read each detection's magnitude, position, and errors.
+The primary input to `PhotoFit` is a matched catalog, as prepared by `configure.py` operating on your [[Configuration files]] and then [[WCSFoF]] finding all spatially coincident detections.  This `<basename>.fof` file only indexes the detections; `PhotoFit` will still access the [[catalog files|Preparing catalogs]] to read each detection's magnitude, position, and errors.
 
 You also need to have file(s) [[specifying the photometric model|Specifying models]] and [[the photometric prior|Specifying priors]].  The purpose of the latter is described a bit more below.
 
