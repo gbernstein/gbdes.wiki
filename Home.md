@@ -5,7 +5,7 @@ Wiki pages giving details on steps in the process, in roughly the order in which
 * [[Configuration files]]
 * [[Specifying models]]
 * [[WCSFoF]]
-* [[PhotoFit]] and [[Photometric priors]]
+* [[PhotoFit]] and [[Specifying priors]]
 * [[MagColor]]
 * [[WCSFit]]
 * [[Using your models]]
