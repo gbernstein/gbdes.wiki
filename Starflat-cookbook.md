@@ -19,7 +19,7 @@ Aside from the catalogs themselves, you need to prepare three kinds of input fil
 
 2. [[Model specifications|Specifying models]] describe the parametric maps from pixel coordinates to sky coordinates (for astrometry, `.astro` files) or the maps from instrumental to calibrated magnitudes (for photometry, `.photo` files).  These formats allow complex nesting and sharing of models components.  The results of the fitting processes are stored in the same format.
 
-3. [[Photometric priors]] tell [[PhotoFit]] the relations that you expect between the magnitude zeropoints of different exposures, e.g. that all _r_-band exposures on a given night should have zeropoints on a common linear function of airmass.  We name these files the suffix `.photo.prior`.  
+3. [[Photometric priors|Specifying priors]] tell [[PhotoFit]] the relations that you expect between the magnitude zeropoints of different exposures, e.g. that all _r_-band exposures on a given night should have zeropoints on a common linear function of airmass.  We name these files the suffix `.prior`.  The `nightlyPriors.py` program will automatically generate a sensible prior for most cases and is called as part of the `allfit.py` script.
 
 ## Running the codes
 
@@ -39,6 +39,8 @@ and will create a FITS file `<basename>.db` containing tables describing all of 
 5. *Iterate photometry:* At this point you probably want to re-run Step 3 with a model that incorporates the color terms.  And perhaps then rerun Step 4 to make a more accurate color catalog, and finish off with a run of Step 3.
 
 6. *Astrometric solution:* If you want to generate or update an astrometric solution, you now run [[WCSFit]].  In analogy to `PhotoFit`, it maximizes the astrometric agreement between distinct detections of a common source by optimizing the parameters of [[a model you specify|Specifying models]].  The output will be a YAML-format solution file `<basename>.astro`.  Note that `WCSFit` should run on all bands simultaneously, while `PhotoFit` is run band-by-band.  So `WCSFit` will be slower and need more memory, but runs just once.
+
+## Running `allfit.py`
 
 ## Using the results
 
