@@ -13,6 +13,8 @@ and applies the `PixelMap` and `PhotoMap` to each one to get calibrated mag, ra,
 
 ## Usage
 
+Here is the help output from `MagColor` (run with no arguments to get this).  The program shares with the other C++ programs (`PhotoFit, WCSFit, WCSFof, ...) the same options for specifying parameters, either via parameter files or command-line arguments.
+
 ```
 usage: MagColor <match file in> <match file out> <mag file out> [parameter file...]
    [-parameter[=]value...]
@@ -32,3 +34,13 @@ useInstruments= .*                  ;list of instruments to use for mags
 wcsFiles    =                     ;files holding WCS maps to override starting WCSs
 photoFiles  =                     ;files holding single-band photometric solutions for input catalogs
 ```
+
+The non-obvious parameters are:
+
+* `sysError` is added in quadrature to each detection's tabulated magError, and the results are used to construct weighted mean measures of magnitude for the outputs.
+* `bands` should be a comma-separated list of the bands for which you want mean magnitudes in the `mag file out`.
+* `colors` determines what color(s) is written to what file(s).  The value of the parameter should look like `g-i@base.color.cat`, which means that the _g-i_ color will be stored in binary FITS table in a file named _base.color.cat_.  More than one such entry can be given, separated by commas.
+* `useInstruments` can be used to constrain which instruments' data are used.  Of course only the instruments in the requested bands will be used.
+* `wcsFiles`, `photoFiles` give the names of `.astro` and `.photo` files that specify the position/magnitude transformations that will be applied to the detections before they are averaged.  Each is a comma-separated list.  The `photoFiles` are essential; the whole point is to calculate object mags/colors using the well-fit calibration files we have generated.  The `wcsFiles` will be only rarely used, since the starting WCS that is encoded in the `fof` files are sufficient unless one is trying to produce a high-precision astrometric listing in the `mag file out` table.
+
+Finally, a word about `clipThresh`: the sigma-clipping is done _assuming that the input magnitude errors and specified `sysError` value are an accurate description of magnitude errors._  If this is not true, e.g. if the chi-squared of the `PhotoFit` is >1, then the default `clipThresh=5` could be more like 2-sigma clipping instead of 5-sigma, and you will clip way too many objects.  It may be wise to inflate `clipThresh`.
