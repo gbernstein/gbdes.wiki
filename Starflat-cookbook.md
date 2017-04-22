@@ -43,6 +43,7 @@ and will create a FITS file `<basename>.db` containing tables describing all of 
 6. *Astrometric solution:* If you want to generate or update an astrometric solution, you now run [[WCSFit]].  In analogy to `PhotoFit`, it maximizes the astrometric agreement between distinct detections of a common source by optimizing the parameters of [[a model you specify|Specifying models]].  The output will be a YAML-format solution file `<basename>.astro`.  Note that `WCSFit` should run on all bands simultaneously, while `PhotoFit` is run band-by-band.  So `WCSFit` will be slower and need more memory, but runs just once.
 
 ## Running `allfit.py`
+Here is the output of `allfit.py --help`:
 ```
 usage: allfit.py [-h] [--setup_dir SETUP_DIR] [--color COLOR]
                  [--first {config,dcr,recenter,match,prior,photo,astro,draw}]
@@ -67,6 +68,30 @@ optional arguments:
   --bands BANDS         Comma-separated list of bands for photometry
   --prior PRIOR         Names of photometric prior files, if pre-constructed
 ```
+
+And more explanation of the arguments:
+
+* `basename`: The script looks for a file named `<basename>.config` in the current directory to specify the analysis to be done. All of the files produced during the script will be prefixed by the `basename`.
+* `first, last`: The script goes through the listed series of steps.  You can have the program start and stop at selected steps, for instance if it crashed partway through in an earlier run, or if you don't want the results of later steps.  Default is to start at the beginning and end at the end!
+* `bands`: Which bands to produce photometric solutions for.  Should include the two that define your color, if you are using a color.
+* `color`: Bool input of whether to use color terms in the solution. Default is true. 
+* `setup_dir`: The path to a directory where numerous configuration files are to be found.  These files should be there:
+  * `std.config`: (Optional) YAML configuration file that will be prepended to (i.e. lower priority than) your `<basename>.config` during initial configuration.  Should contain all the Attributes, etc., that are common to a class of fits.
+  * `nocolor.input.photo, color.input.photo`: [[Model specifications|Specifying models]] for the photometric solutions that are done without / with chromatic terms.  Remember that usually a no-color fit is done first, to bootstrap a color catalog.
+  * `nocolor.input.astro, color.input.astro`: Specifies the astrometric model.  Which one is used depends on the `color` argument.
+  * `allsf.guts.photo, allsf.guts.astro`: Library of photo/astrometric model components that have already been solved and
+will be read along with the input files above, either to be used as fixed values or as starting values for optimization.
+  * `wcsfof.params, photofit.params, magcolor.params, wcsfit.params`: parameter file inputs for respective program steps.  Need to attend in particular to the `fixMaps` parameters that say which parts of the model are (not) free to vary in the solutions.
+* `prior`: By default the `nightlyPrior.py` program will be run by `allfit.py` to generate `<basename>.<band>.prior` files for each chosen band.  With this argument, you can instead provide your own prior files.  You can enter something like `gary.{:s}.prior` and the `{:s}` will be replaced by the name of each band.
+
+After the script runs, you will have these new files:
+* `<basename>.db`, `<basename>.fof`, `<basename>.color.fof`: The intermediate databases / catalogs produced along the way.
+* `<basename>.*.log` - Records of the stderr/stdout from major steps of the processing.
+* `<basename>.<band>.prior`: The auto-generated photometric prior files (unless you gave your own in `--prior`)
+* `<basename>.<band>.prior.out`: Reports on the photometric priors, i.e. derived airmass terms, residuals, etc.
+* `<basename>.<band>.photo.fits, <basename>.astro.fit`: Big files giving the residuals of every detection to the solutions.
+* `<basename>.<band>.photo, <basename>.astro`: **The things we wanted - the serialized photo/astrometric solutions!!**
+* If you do the `draw` step, you'll have lots of FITS files holding images of the solutions, and `<basename>.<band>.tpv` files giving FITS-TPV format approximations to the astrometric solutions.
 
 ## Using the results
 
