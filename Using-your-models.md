@@ -1,0 +1,3 @@
+See the [[Starflat cookbook]] for some scant information on the C++ programs in the `src` directory that allow you to image or apply the photometric and astrometric solutions derived.  More info is in each programs help message and code.
+
+The [`analysis`](https://github.com/gbernstein/gbdes/glob/master/analysis) directory contains some Python codes that I have used to tabulate or graph properties of the residuals to the fits.  These come without documentation, contact me for more information.
