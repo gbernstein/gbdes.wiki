@@ -53,55 +53,43 @@ after the `<basename>.fof` file, or can be given individually on the command lin
 
 Running the program with no arguments will dump all the parameters and their values.  Here is the listing:
 ```
-maxMagError = 0.05                ;cut objects with magnitude uncertainty above this
+      INPUTS=                     ;
+maxPixError = 0.1                 ;Cut objects with pixel posn uncertainty above this
 sysErrorColumn=                     ;Extension table column holding systematic error, if any
-sysError    = 0.002               ;additional systematic error for all detected mags
-minMatch    = 2                   ;minimum number of detections for usable match
+sysError    = 0.01                ;Fixed systematic error for detections (pixels)
+referenceSysError= 0.003               ;Fixed systematic error for reference objects (arcsec)
+minMatch    = 2                   ;Minimum number of detections for usable match
 minFitExposures= 200                 ;Minimum number of detections to fit exposure map
 useInstruments= .*                  ;the instruments to include in fit
 skipExposures=                     ;exposures to ignore during fitting
-COLORS      =                     ;
-colorExposures=                     ;exposures holding valid colors for stars
-minColor    = -10                 ;minimum value of color to be used
-maxColor    = 10                  ;maximum value of color to be used
 CLIPPING    =                     ;
 clipThresh  = 5                   ;Clipping threshold (sigma)
 clipEntireMatch= F                   ;Discard entire object if one outlier on later passes
-priorClipThresh= 5                   ;Clipping threshold (sigma)
-clipEntirePrior= F                   ;Discard entire night's prior if one outlier
 skipFile    =                     ;optional file holding extension/object of detections to ignore
+divideInPlace= F                   ;use in-place Cholesky to save memory but lose debug of degeneracies
 FITTING     =                     ;
-priorFiles  =                     ;File(s) specifying any priors to apply to zeropoints and colors
 reserveFraction= 0                   ;Fraction of matches reserved from re-fit
 seed        = 0                   ;seed for reserving randomizer, <=0 to seed with time
 chisqTolerance= 0.001               ;Fractional change in chisq for convergence
 inputMaps   =                     ;list of YAML files specifying maps
 fixMaps     =                     ;list of map components or instruments to hold fixed
+COLORS      =                     ;
+colorExposures=                     ;exposures holding valid colors for stars
+minColor    = -10                 ;minimum value of color to be used
+maxColor    = 10                  ;maximum value of color to be used
 OUTPUTS     =                     ;
-outCatalog  = photo.fits          ;Output FITS binary catalog
-outPhotFile = photfit.phot        ;Output serialized photometric solutions
-outPriorFile=                     ;Output listing of zeropoints etc of exposures tied by priors
+outCatalog  = wcscat.fits         ;Output FITS binary catalog
+outWcs      = wcsfit.wcs          ;Output serialized Wcs systems
 ```
-Here are more details on the program parameters:
+Here are more details on the program parameters, where they differ from those in [[PhotoFit]]
 
-* `maxMagError`: Will not use detections with magnitude error above this value.  The error is taken from the column specified by `MAGERR_KEY`.  Note that S/N~1/magerr.
-* `sysError, sysErrorColumn`: The specified `sysError` will be added in quadrature to the `MAGERR` listed in the catalogs for each object.  If a `sysErrorColumn` is given, the systematic error for each exposure will instead be taken from the database attribute with the prescribed name.
-* `minMatch`: Will not uses matches with less than this many detections in the instruments being used for this fit.
-* `minFitExposures`: Do not attempt to fit any exposure that contains fewer than this many usefully matched detections.
-* `skipExposures`: A comma-separated list of regular expressions.  Any exposure whose name matches one of these will be ignored.
-* `useInstruments`: A comma-separated list of regular expressions.  Instruments matching one or more of these will be used in the fits.  Note that it is still true that only magnitudes in a common BAND are being forced to agreement by the fit.  **Important.**
+* `maxPixError`: Will not use detections with measurement error on the pixel coordinates.  The error is taken from the column specified by `ERR_KEY`.
+* `sysError, sysErrorColumn`: The specified `sysError` will be added in quadrature to the position error listed in the catalogs for each object.  If a `sysErrorColumn` is given, the systematic error for each exposure will instead be taken from the database attribute with the prescribed name. Units are pixels.
+* `referenceSysError`: A different systematic error is assigned to reference catalogs, i.e. those with positions already in RA/Dec coordinates.  The value here is in arcseconds.
 * `colorExposures`: names(s) (or matching regexes) of catalog files that are considered to hold valid colors for the matches  in their `COLOR` column. **Important** to set when doing any color-dependent solution.
-* `colorMin, colorMax`: the range of object colors to use in the fit, discard matches with colors outside this range.
-* `clipThresh, clipEntireMatch`: what multiple of the measured RMS will be used as threshold for sigma-clipping of detections?  If `clipEntireMatch` is set to true, then in the final rounds of sigma-clipping, we will discard an entire match whenever one of its detections is an outlier.  Sometimes this is useful if the catalog contains some horrible matches that are forcing many rounds of sigma-clipping that are discarding 1 detection per round.  But if you are matching many exposures, you may find that `clipEntireMatch=True` leads to a large fraction of the data being discarded.  Usually best to leave this off.
-* `priorClipThresh, clipEntirePrior`: analagous parameters used when deciding when to remove individual exposures from the chi-squared being calculated for agreement of zeropoints within a night.  One can opt to have late clipping rounds throw away entire nights instead of just single exposures.  Note that when an exposure is "clipped," its detections are still used to calculate chi-squared, we just remove it from the chi-squared terms arising from exposure zeropoints (the "prior").
-* `chisqTolerance`: Sigma-clipping rounds halt when they no longer reduce the chisq per DOF by more than this fractional amount.  This is the program's stopping condition.
-* `reserveFraction, seed`: Specify the fraction of matches that are _not_ used in the optimization process.  After parameters are derived, the program applies the solution to the reserved matches, clips outliers, and reports their statistics alongside those of the matches used in fitting.  A substantial difference between these two statistics indicates overfitting of the data.
-* `inputMaps`: Comma-separated list of `.photo`-format files specifying the `PhotoMaps` that are applied to the data, and giving any desired starting values to their parameters.  **Important!**
-* `fixMaps`: Comma-separated list of regular expressions.  Any map whose name matches one of these expressions is *frozen* during the fit, meaning that its parameters are held fixed at the input values.  **Important**
-* `outCatalog, outPhotFile, outPriorFile`: the names of the output files containing the fit residuals, the model with best-fit parameters, and a listing of each exposure's adherence to the photometric priors, respectively.  **Important**
+* `outCatalog, outWcs`: the names of the output files containing the fit residuals, and the model with best-fit parameters, respectively.  **Important**
 
 ## Potential pitfalls, subtle and otherwise
 
 * The most common source of failure, in particular obtaining singular normal matrices, is when the starting WCS for one or more catalogs was in error, leading to the exposure(s) having detections that match, and those that match being spurious.
 If the number of spurious detections is very low then the exposure will be rejected at the outset as degenerate or below the `minDetection` threshold.  But degeneracies may arise after rounds of sigma clipping have removed many of the spuriously matched detections.  And you may see many rounds of sigma-clipping while cleaning out the spurious matches.
-* It can be tricky to specify photometric models that do not have zeropoint-shift degeneracies.  We do not use reference catalogs in photometry, so in any particular field, the program is at liberty to shift the magnitudes (or colors) of all the stars by a constant amount.  The only way that distinct fields' zeropoints are tied together is if they are observed in a common night being governed by a term in the photometric prior.  See discussion of this in the paper.  Each fit will require some combination of absolute-zeropoint contraints in the `.prior` file, and setting some of the exposure's `PhotoMap` terms to `Identity` to break the degeneracy with the instrumental terms.  I cannot offer a blanket prescription for this.  The automatic choices in the fitting programs and in the `nightlyPrior.py` script will handle many, but not all cases.  In particular there is not yet any code to look for degeneracies in the photometric color terms.
