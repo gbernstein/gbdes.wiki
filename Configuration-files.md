@@ -63,9 +63,9 @@ Under the `Files` key of the root node is a list of entries.  Each is a YAML map
 which will be expanded by matching all globs D00453255.\*.cat, D00453256.\*.cat, ... D00453272.*.cat.  It's ok to have zero matches for a glob.
 * **expkey:** Tells how to assign the attribute `EXPOSURE` to the catalogs found in the matching files.  There are multiple ways to specify this:
   * Just give a string-valued name, such as `gaia` that is assigned to the second glob above.
-  * If the string begins with `>`, such as in the first example, it means that the value will be read from the specified FITS header keyword.  Recall that the catalog's extension header is searched first, and then the primary header is searched for the keyword.  In the example above, the value under header keyword `EXPNUM` is taken as the value of the `EXPOSURE` attribute.
+  * If the string begins with `<`, such as in the first example, it means that the value will be read from the specified FITS header keyword.  Recall that the catalog's extension header is searched first, and then the primary header is searched for the keyword.  In the example above, the value under header keyword `EXPNUM` is taken as the value of the `EXPOSURE` attribute.
   * The special value `_FILENAME` means that the name of the FITS file will be taken as the value of `EXPOSURE`
-  * Enter nothing: the default value is `expkey: > EXPNUM` since DECam exposures all record a unique serial exposure number in the header (which is treated as a string here).
+  * Enter nothing: the default value is `expkey: < EXPNUM` since DECam exposures all record a unique serial exposure number in the header (which is treated as a string here).
 * **translation:** _(optional)_ specifies a regular expression operation that can be performed on the value retrieved from the specified `expkey.`  The format is _:regex:=:replace:_, where _:regex:_ and _:replace:_ follow the syntax for Python's regular expression module.  In the example above, the `EXPNUM` string will be prefixed by `D` so that we end up with something like `EXPOSURE="D453255"`. [Obviously your regular expression cannot include the `=` character.]
 
 The `Files` lists from your input YAML files will be concatenated.  If an input file matches more than one glob, it will be used multiple times in the subsequent fitting processes, which is probably not what you want.  
