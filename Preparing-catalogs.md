@@ -29,6 +29,16 @@ If `configure.py` encounters an extension with `EXTNAME="LDAC_IMHEAD"` it assume
 
 It is required neither that all devices from a given exposure be in the same FITS file, nor that all extensions in a given FITS file be from the same exposure.  But it's clearest if you have one FITS file per exposure.
 
+## Units
+
+All photometric quantities are expected in magnitudes.  The units used for astrometric quantities are specified
+in the file `include/Units.h` where these are defined (make sure this text is in synch with the file!):
+* `WCS_UNIT` (=degrees) is the unit that should be used for all RA's and Dec's, and also will be used for all gnomonic projections.  This includes the RA's and Dec's of exposure pointings, of stars in astrometric reference catalogs and their uncertainties, and the units of world coordinates for all WCS's that you provide.
+* `RESIDUAL_UNIT` (=milliarcsec) will be used when reporting fit residuals or errors
+* `PM_UNIT` (=mas/yr) will be assumed for all inputs and outputs of stellar proper motions.
+* `PARALLAX_UNIT` (=mas) will be assumed for parallax I/O.
+From most user exposures, the input positions will be given in pixels.
+
 ## Detection quantities
 
 This table lists the quantities that must be given in the bintable for each detection.  For each quantity:
