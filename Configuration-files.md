@@ -26,6 +26,7 @@ Fields:
 - name:  0640-34
   coords:    06:40:00  -34:00:00
   radius: 2.
+  pmepoch: 2016.8
 - name:  0730-50
   coords:    07:30:00 -50:00:00
   radius: 2.
@@ -39,6 +40,7 @@ As you can see, `Fields` is a key in the root-level YAML map node.  The value as
 * **name:** A string name for this field.
 * **coords:** ICRS coordinates of the center of the field, in **hours, degrees** for RA, Dec respectively.  Any format that `astropy.coordinates.Coords` can read is good here.  
 * **radius:** The half-width of a box that contains all the objects you want to match in this field, in **degrees.**  The matching code in `WCSFoF` needs to know this and will fail if anything falls outside the box, so be generous.
+* **pmepoch:** This is used only in `WCSFit` in the case where `freePM=false` (*not* fitting PM and parallax to each star) but you have a reference catalog (Gaia DR2) giving proper-motion data.  In this case the `pmepoch` will be used to derive 2d positions for the reference stars in this field that use this epoch to include proper motion corrections to RA,Dec.  Currently no parallax shift is applied.
 
 You can have as many fields as you want in the list, and each input YAML file can have its own distinct `Fields` key - they'll be merged. [Note the use of `#` to denote a comment line in YAML.]
 
